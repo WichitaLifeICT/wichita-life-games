@@ -1181,11 +1181,11 @@ function drawOver(){
     px(VW/2-28, 196, 56, 18, '#8ee6a0');
     text('SAVE', VW/2, 200, '#123', 8, 'center');
   } else {
-    const tabs = ['today','week','allTime'];
+    const tabs = ['today','week','all'];
     tabs.forEach((t,i) => {
       const bx = 10 + i*44;
       px(bx, 148, 42, 13, t === State.boardTab ? '#3c67b1' : '#1e3050');
-      text(t === 'allTime' ? 'ALL' : t === 'week' ? 'WEEK' : 'TODAY', bx+21, 151, '#fff', 5, 'center');
+      text(t === 'all' ? 'ALL' : t === 'week' ? 'WEEK' : 'TODAY', bx+21, 151, '#fff', 5, 'center');
     });
     const rows = Leaderboard.board(State.boardTab);
     const st = Leaderboard.state();
@@ -1242,9 +1242,9 @@ function handleOverTap(p){
     }
     return;
   }
-  ['today','week','allTime'].forEach((t,i) => {
+  ['today','week','all'].forEach((t,i) => {
     const bx = 10 + i*44;
-    if (p.x >= bx && p.x <= bx+42 && p.y >= 148 && p.y <= 161) State.boardTab = t;
+    if (p.x >= bx && p.x <= bx+42 && p.y >= 148 && p.y <= 161) { State.boardTab = t; Leaderboard.load(t); }
   });
 }
 

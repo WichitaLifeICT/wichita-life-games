@@ -5437,7 +5437,9 @@ async function score(req, url, headers) {
               and created_at >= (date_trunc('day', now() at time zone 'America/Chicago')
                                  at time zone 'America/Chicago')
             order by score desc limit 10` : tab === "week" ? await sql`select name, score from game_scores
-            where game=${game2} and env=${env2} and listed and created_at >= now() - interval '7 days'
+            where game=${game2} and env=${env2} and listed
+              and created_at >= (date_trunc('week', now() at time zone 'America/Chicago')
+                                 at time zone 'America/Chicago')
             order by score desc limit 10` : await sql`select name, score from game_scores
             where game=${game2} and env=${env2} and listed
             order by score desc limit 10`;
