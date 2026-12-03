@@ -65,7 +65,15 @@ const CFG = {
 const POINTS = { can:10, bottle:10, cup:15, boot:25, tire:50, bag:100, button:250, landing:50, ball:25 };
 
 /* Virtual resolution. Portrait-ish, works on both. */
-const VW = 150, VH = 266;        // smaller buffer => bigger sprites on screen
+const VW = 150, VH = 266;
+// In the Wichita Life app the player's name ("LANDON H.") comes in the link, and it goes on the
+// high-score board instead of initials.
+const MEMBER_NAME = (() => {
+  try {
+    return (new URLSearchParams(location.search).get('name') || '').toUpperCase()
+      .replace(/[^A-Z0-9 .'-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 12).trim();
+  } catch (e) { return ''; }
+})();        // smaller buffer => bigger sprites on screen
 const BANK = 16;                  // narrower banks = wider play area                 // riverbank width each side
 const RIVER_L = BANK, RIVER_R = VW - BANK;
 
@@ -1169,6 +1177,10 @@ function drawOver(){
     text('BEST ' + Leaderboard.best(), VW/2, 131, '#a8c4de', 6, 'center');
   }
 
+  if (!State.submitted && MEMBER_NAME){
+    Leaderboard.submit(MEMBER_NAME, State.score, roundStats());
+    State.submitted = true;
+  }
   if (!State.submitted){
     text('YOUR INITIALS', VW/2, 148, '#a8c4de', 6, 'center');
     for (let i=0;i<3;i++){
@@ -1194,7 +1206,7 @@ function drawOver(){
     }
     rows.slice(0,5).forEach((r,i) => {
       const y = 166 + i*11;
-      const me = r.name === State.initials.join('') && r.score === State.score;
+      const me = r.name === (MEMBER_NAME || State.initials.join('')) && r.score === State.score;
       text((i+1) + '.' + r.name, 12, y, (r.mine||me) ? '#8ee6a0' : '#a8c4de', 6);
       text(String(r.score), VW-12, y, (r.mine||me) ? '#8ee6a0' : '#a8c4de', 6, 'right');
     });

@@ -5249,6 +5249,26 @@ function getSql() {
 }
 var ConfigError = class extends Error {
 };
+// High-score names used to be 3 initials only. Players in the Wichita Life app now post their name
+// ("LANDON H."), so the table's check is widened once, the first time a score comes in.
+var _longNames = null;
+function longNamesReady() {
+  if (!_longNames) _longNames = (async () => {
+    try {
+      const rows = await sql`select pg_get_constraintdef(oid) as def from pg_constraint
+        where conrelid = 'game_scores'::regclass and conname = 'game_scores_name_check'`;
+      if (rows[0] && String(rows[0].def).includes("{1,12}")) return true;
+      await sql`alter table game_scores drop constraint if exists game_scores_name_check`;
+      await sql`alter table game_scores add constraint game_scores_name_check check (name ~ '^[A-Z0-9 .''-]{1,12}$')`;
+      return true;
+    } catch (err) {
+      console.error("could not widen the name check", err);
+      _longNames = null;
+      return false;
+    }
+  })();
+  return _longNames;
+}
 var sql = (...args) => getSql()(...args);
 var GAMES = /* @__PURE__ */ new Set(["crossroads", "wheatle"]);
 var ORIGINS = (process.env.ALLOWED_ORIGINS || "https://wichitalifeict.com,https://www.wichitalifeict.com").split(",").map((s) => s.trim());
@@ -5487,7 +5507,13 @@ async function score(req, url, headers) {
     return new Response(JSON.stringify({ error: "above the plausible ceiling", cap: SCORE_CAP[game] }), { status: 422, headers });
   }
   const listed = b2.listed === true;
-  const name = listed ? String(b2.name || "").toUpperCase().replace(/[^A-Z]/g, "").slice(0, 3).padEnd(3, "A") : "AAA";
+  const raw = String(b2.name || "").toUpperCase().replace(/[^A-Z0-9 .'-]/g, "").replace(/\s+/g, " ").trim().slice(0, 12).trim();
+  let name = "AAA";
+  if (listed) {
+    if (/^[A-Z]{1,3}$/.test(raw)) name = raw.padEnd(3, "A");
+    else if (raw && await longNamesReady()) name = raw;
+    else name = (raw.replace(/[^A-Z]/g, "") || "AAA").slice(0, 3).padEnd(3, "A");
+  }
   const env = b2.env === "live" ? "live" : "dev";
   const vid = String(b2.visitor_id || "").slice(0, 64) || null;
   const dev = b2.device === "mobile" || b2.device === "desktop" ? b2.device : null;
