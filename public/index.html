@@ -1,6 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<script>
+  // Wichita Life games are for members: visitors go to the Wichita Life site to sign in and play there.
+  // (Inside the app and the Wichita Life site this page loads with ?app=1.)
+  (function () {
+    if (/[?&]app=1/.test(location.search)) return;
+    var g = (location.hash || '').replace('#', '');
+    if (['wheatle', 'crossroads', 'troll'].indexOf(g) < 0) g = '';
+    location.replace('https://app.wichitalifeict.com/' + (g ? 'game/' + g : 'play'));
+  })();
+</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Wichita Life Games — Play your city.</title>
@@ -428,7 +438,7 @@ if (window.WL_DEV) {
 
   <div class="wrap">
     <div class="tiles">
-      <a class="tile tile--troll" href="/troll-patrol.html">
+      <a class="tile tile--troll" href="https://app.wichitalifeict.com/troll-patrol/" target="_top">
         <span class="t-icon">🛁</span>
         <h3>Troll Patrol</h3>
         <p>Thirty seconds down the Arkansas in a bathtub. Grab trash, dodge geese.</p>
@@ -462,7 +472,7 @@ if (window.WL_DEV) {
          down the Arkansas. Thirty seconds to clean up the river: grab trash, hit ramps,
          dodge the geese.</p>
       <div class="arcade-scores" id="troll-top"></div>
-      <a class="btn" href="/troll-patrol.html">Play Troll Patrol</a>
+      <a class="btn" href="https://app.wichitalifeict.com/troll-patrol/" target="_top">Play Troll Patrol</a>
     </div>
     <div class="arcade-board">
       <div class="arcade-head">
